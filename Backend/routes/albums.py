@@ -50,6 +50,19 @@ def create_album():
         db.session.add(album)
         db.session.commit()
         
+        # Add photos if provided
+        photo_ids = data.get('photo_ids', [])
+        if photo_ids:
+            photos = Photo.query.filter(
+                Photo.id.in_(photo_ids),
+                Photo.user_id == user_id
+            ).all()
+            
+            for photo in photos:
+                album.photos.append(photo)
+            
+            db.session.commit()
+        
         return success_response(album.to_dict(), 'Album created successfully', 201)
         
     except Exception as e:

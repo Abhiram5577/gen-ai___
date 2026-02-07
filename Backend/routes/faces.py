@@ -82,7 +82,10 @@ def update_face_label(face_id):
 def get_photos_by_person(person_name):
     """Get all photos containing a specific person"""
     try:
+        from urllib.parse import unquote
         user_id = get_current_user_id()
+        # Decode the person_name in case it's URL encoded
+        person_name = unquote(person_name)
         
         # Get photos with this person
         photos = db.session.query(Photo).join(Face).filter(

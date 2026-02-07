@@ -146,21 +146,37 @@ Return ONLY valid JSON, no additional text."""
             ai_desc = (photo.ai_description or "").lower()
             ai_tags = [t.lower() for t in (photo.ai_tags or [])]
             
-            # Exact title or filename match
-            if query_lower in title or query_lower in original_name:
-                relevance = 95
+            # Weighted matching
+            query_words = query_lower.split()
+            
+            # Check for exact matches first (highest weight)
+            if query_lower == title or query_lower == original_name:
+                relevance = 100
                 best_matches.append((photo, relevance))
-            # Description or tag match
-            elif query_lower in ai_desc or any(query_lower in t for t in ai_tags):
-                relevance = 80
-                similar_matches.append((photo, relevance))
+                continue
+            
+            # Check if query is contained in title/filename
+            if query_lower in title or query_lower in original_name:
+                relevance = 90
+            
+            # Check AI description and tags
+            if query_lower in ai_desc:
+                relevance = max(relevance, 85)
+            
+            tag_matches = sum(1 for t in ai_tags if query_lower in t)
+            if tag_matches:
+                relevance = max(relevance, 80 + min(tag_matches * 5, 15))
+            
             # Partial word matches
-            else:
-                query_words = query_lower.split()
-                matches = sum(1 for word in query_words if word in title or word in ai_desc or any(word in t for t in ai_tags))
-                if matches > 0:
-                    relevance = 50 + (matches * 5)
-                    similar_matches.append((photo, min(relevance, 75)))
+            word_matches = sum(1 for word in query_words if word in title or word in ai_desc or any(word in t for t in ai_tags))
+            if word_matches:
+                score = 40 + (word_matches / len(query_words)) * 40
+                relevance = max(relevance, int(score))
+
+            if relevance >= 80:
+                best_matches.append((photo, relevance))
+            elif relevance >= 40:
+                similar_matches.append((photo, relevance))
 
         # Build categories
         if best_matches:

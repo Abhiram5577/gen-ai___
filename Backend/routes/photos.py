@@ -165,6 +165,36 @@ def update_photo(photo_id):
         return error_response(f'Update failed: {str(e)}', 500)
 
 
+@photos_bp.route('/stats', methods=['GET'])
+@token_required
+def get_photo_stats():
+    """Get photo statistics and storage usage"""
+    try:
+        user_id = get_current_user_id()
+        
+        # Get count and storage usage
+        photo_stats = db.session.query(
+            db.func.count(Photo.id).label('count'),
+            db.func.sum(Photo.file_size).label('total_size')
+        ).filter_by(user_id=user_id).first()
+        
+        count = photo_stats.count or 0
+        total_size = photo_stats.total_size or 0
+        
+        # Define storage limit (e.g., 20 GB in bytes)
+        storage_limit = 20 * 1024 * 1024 * 1024
+        
+        return success_response({
+            'count': count,
+            'total_size': total_size,
+            'storage_limit': storage_limit,
+            'usage_percentage': round((total_size / storage_limit) * 100, 2) if storage_limit > 0 else 0
+        })
+        
+    except Exception as e:
+        return error_response(f'Failed to get stats: {str(e)}', 500)
+
+
 @photos_bp.route('/<int:photo_id>', methods=['DELETE'])
 @token_required
 def delete_photo(photo_id):

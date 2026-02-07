@@ -1,18 +1,31 @@
 import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import UploadButton from '../components/UploadButton';
 import PhotoCard from '../components/PhotoCard';
 import { photoService } from '../services/photoService';
+import { faceService } from '../services/faceService';
 
 const Gallery = () => {
     const [photos, setPhotos] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [personFilter, setPersonFilter] = useState(null);
+    const { personName } = useParams();
 
     const fetchPhotos = async () => {
         try {
             setLoading(true);
-            const response = await photoService.getAll();
-            setPhotos(response.data.data.photos || []);
+            
+            // If person is specified, fetch photos for that person
+            if (personName) {
+                const response = await faceService.getPhotosByPerson(decodeURIComponent(personName));
+                setPhotos(response.data.data.photos || []);
+                setPersonFilter(decodeURIComponent(personName));
+            } else {
+                const response = await photoService.getAll();
+                setPhotos(response.data.data.photos || []);
+                setPersonFilter(null);
+            }
             setError(null);
         } catch (err) {
             console.error('Error fetching photos:', err);
@@ -24,7 +37,7 @@ const Gallery = () => {
 
     useEffect(() => {
         fetchPhotos();
-    }, []);
+    }, [personName]);
 
     const handleFilesSelected = async (files) => {
         try {
@@ -54,11 +67,17 @@ const Gallery = () => {
         <main className="flex-1 p-8 pb-24">
             <header className="mb-8 flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">Gallery</h1>
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                        {personFilter ? `Photos of ${personFilter}` : 'Gallery'}
+                    </h1>
                     <p className="text-gray-500">
                         {photos.length > 0
-                            ? `Showing all ${photos.length} photos.`
-                            : 'All your memories in one place.'}
+                            ? personFilter 
+                                ? `Showing ${photos.length} photo${photos.length !== 1 ? 's' : ''} with ${personFilter}.`
+                                : `Showing all ${photos.length} photos.`
+                            : personFilter
+                                ? `No photos found with ${personFilter}.`
+                                : 'All your memories in one place.'}
                     </p>
                 </div>
             </header>

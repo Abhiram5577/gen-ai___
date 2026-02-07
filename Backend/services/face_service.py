@@ -13,21 +13,22 @@ class FaceService:
         """
         Detect faces in a photo
         Returns list of face data with bounding boxes and encodings
-        
-        Args:
-            photo_path: Path to the photo file
-        
-        Returns:
-            list of dicts with face data
         """
-        # MOCK IMPLEMENTATION
-        # In production, use face_recognition library or similar
+        # DETERMINISTIC MOCK IMPLEMENTATION
+        # For a given photo_path, always return the same number of faces
+        # We use the hash of the filename to decide how many faces to "detect"
+        import hashlib
+        filename = os.path.basename(photo_path)
+        hash_val = int(hashlib.md5(filename.encode()).hexdigest(), 16)
         
-        # Simulate detecting 0-3 faces randomly
-        num_faces = random.randint(0, 3)
+        # Consistent number of faces (0-4) based on hash
+        num_faces = hash_val % 5
+        
         faces = []
-        
         for i in range(num_faces):
+            # Seed the random number generator with photo hash and index
+            # to get consistent bounding boxes
+            random.seed(hash_val + i)
             face_data = {
                 'bounding_box': {
                     'x': random.randint(50, 200),
@@ -35,11 +36,13 @@ class FaceService:
                     'width': random.randint(80, 150),
                     'height': random.randint(80, 150)
                 },
-                'confidence': round(random.uniform(0.85, 0.99), 2),
-                'encoding': None  # In production, store actual face encoding
+                'confidence': round(random.uniform(0.90, 0.99), 2),
+                'encoding': f"encoding_{hash_val}_{i}" 
             }
             faces.append(face_data)
         
+        # Reset seed to avoid affecting other random calls
+        random.seed(None)
         return faces
     
     def match_face(self, face_encoding, known_faces):

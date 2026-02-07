@@ -100,7 +100,7 @@ const FaceManager = () => {
                     {people.map((person, idx) => (
                         <Link
                             key={idx}
-                            to={`/gallery?person=${encodeURIComponent(person.name)}`}
+                            to={`/faces/${encodeURIComponent(person.name)}`}
                             className="group bg-white rounded-3xl p-6 shadow-sm border border-gray-100 hover:shadow-xl hover:shadow-blue-500/5 hover:-translate-y-1 transition-all text-center"
                         >
                             <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-50 to-indigo-50 flex items-center justify-center mx-auto mb-4 group-hover:from-blue-500 group-hover:to-indigo-600 transition-colors">
@@ -123,8 +123,9 @@ const FaceManager = () => {
                         <Users className="w-10 h-10 text-gray-300" />
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-2">No people identified yet</h3>
-                    <p className="text-gray-500 max-w-sm mx-auto mb-8">
-                        Our AI can automatically recognize faces in your photos. Click the "Identify People" button above to start.
+                    <p className="text-gray-500 max-w-sm mx-auto mb-8 text-center px-4">
+                        Our AI can automatically recognize faces in your photos. <br />
+                        Click the <b>"Identify People"</b> button above to start.
                     </p>
                     <div className="flex items-center justify-center gap-2 p-4 bg-blue-50 text-blue-700 rounded-2xl max-w-sm mx-auto text-sm">
                         <Info className="w-4 h-4" />

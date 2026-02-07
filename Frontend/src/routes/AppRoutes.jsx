@@ -12,6 +12,7 @@ const AppRoutes = () => {
         <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/gallery" element={<Gallery />} />
+            <Route path="/faces/:personName" element={<Gallery />} />
             <Route path="/albums" element={<Albums />} />
             <Route path="/faces" element={<FaceManager />} />
             <Route path="/chat" element={<ChatSearch />} />

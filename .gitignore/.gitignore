@@ -50,3 +50,19 @@ uploads/
 # OS
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Env
+.env
+
+# Databases
+*.db
+
+# Uploads
+Backend/uploads/
+
+# OS
+.DS_Store

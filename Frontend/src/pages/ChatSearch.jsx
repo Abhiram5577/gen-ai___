@@ -1,6 +1,8 @@
+import React, { useState } from 'react';
 import { chatService } from '../services/chatService';
 import { albumService } from '../services/albumService';
-import { FolderPlus, CheckCircle2 } from 'lucide-react';
+import { FolderPlus, CheckCircle2, Sparkles, Loader2, MapPin, Calendar, Users, Tag, Send, Image } from 'lucide-react';
+import PhotoCard from '../components/PhotoCard';
 
 const ChatSearch = () => {
     const [query, setQuery] = useState('');
