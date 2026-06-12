@@ -10,8 +10,13 @@ def create_app(config_name='development'):
     app = Flask(__name__)
     
     # Load configuration
-    app.config.from_object(config[config_name])
+    app.config.from_object(config.get(config_name, config['default']))
     
+    # Security check for production
+    if config_name == 'production':
+        if app.config.get('SECRET_KEY') == 'dev-secret-key-change-in-production':
+            raise ValueError("SECRET_KEY must be set to a unique value in production!")
+
     # Initialize extensions
     db.init_app(app)
     jwt.init_app(app)

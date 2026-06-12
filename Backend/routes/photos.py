@@ -1,5 +1,6 @@
 from flask import Blueprint, request, current_app
 from extensions import db
+from sqlalchemy import or_
 from models import Photo
 from utils.helpers import success_response, error_response
 from utils.decorators import token_required, get_current_user_id
@@ -19,16 +20,36 @@ def get_storage_service():
 @photos_bp.route('', methods=['GET'])
 @token_required
 def get_photos():
-    """Get all photos for authenticated user"""
+    """Get all photos for authenticated user, with optional search."""
     try:
         user_id = get_current_user_id()
         
-        # Get query parameters for pagination
+        # Get query parameters for pagination and search
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 20, type=int)
+        search_term = request.args.get('q', None, type=str)
         
-        # Query photos
-        photos_query = Photo.query.filter_by(user_id=user_id).order_by(Photo.upload_date.desc())
+        # Base query
+        photos_query = Photo.query.filter_by(user_id=user_id)
+
+        # Add search filter if a search term is provided
+        if search_term:
+            search_ilike = f"%{search_term}%"
+            
+            # Search across title, filename, AI description, and both tag types.
+            # For JSON tag fields, we cast to string and use a LIKE query.
+            # This is a portable way to search within a JSON array.
+            search_filter = or_(
+                Photo.title.ilike(search_ilike),
+                Photo.original_filename.ilike(search_ilike),
+                Photo.ai_description.ilike(search_ilike),
+                db.cast(Photo.user_tags, db.String).ilike(f'%"{search_term}"%'),
+                db.cast(Photo.ai_tags, db.String).ilike(f'%"{search_term}"%')
+            )
+            photos_query = photos_query.filter(search_filter)
+        
+        # Order and paginate
+        photos_query = photos_query.order_by(Photo.upload_date.desc())
         photos_paginated = photos_query.paginate(page=page, per_page=per_page, error_out=False)
         
         return success_response({
@@ -40,6 +61,7 @@ def get_photos():
         })
         
     except Exception as e:
+        current_app.logger.error(f"Failed to get photos: {e}")
         return error_response(f'Failed to get photos: {str(e)}', 500)
 
 
@@ -219,3 +241,37 @@ def delete_photo(photo_id):
     except Exception as e:
         db.session.rollback()
         return error_response(f'Delete failed: {str(e)}', 500)
+
+
+@photos_bp.route('/<int:photo_id>/tags', methods=['PUT'])
+@token_required
+def update_user_tags(photo_id):
+    """Update user-defined tags for a specific photo"""
+    try:
+        user_id = get_current_user_id()
+        photo = Photo.query.filter_by(id=photo_id, user_id=user_id).first()
+
+        if not photo:
+            return error_response('Photo not found', 404)
+
+        data = request.get_json()
+
+        if not data or 'user_tags' not in data:
+            return error_response('User tags are required in the request body', 400)
+
+        user_tags = data['user_tags']
+
+        # Validate that user_tags is a list of strings
+        if not isinstance(user_tags, list) or not all(isinstance(tag, str) for tag in user_tags):
+            return error_response('User tags must be a list of strings', 400)
+
+        # Update the user_tags column
+        photo.user_tags = user_tags
+        db.session.commit()
+
+        return success_response(photo.to_dict(), 'User tags updated successfully')
+
+    except Exception as e:
+        db.session.rollback()
+        current_app.logger.error(f"Error updating user tags for photo {photo_id}: {e}")
+        return error_response(f'Failed to update user tags: {str(e)}', 500)

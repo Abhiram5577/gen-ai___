@@ -1,5 +1,7 @@
 import random
-
+import os
+import hashlib
+from models import Face, Photo
 
 class FaceService:
     """Service for face detection and recognition"""
@@ -17,7 +19,6 @@ class FaceService:
         # DETERMINISTIC MOCK IMPLEMENTATION
         # For a given photo_path, always return the same number of faces
         # We use the hash of the filename to decide how many faces to "detect"
-        import hashlib
         filename = os.path.basename(photo_path)
         hash_val = int(hashlib.md5(filename.encode()).hexdigest(), 16)
         
@@ -93,8 +94,6 @@ class FaceService:
         """
         Get statistics about faces for a user
         """
-        from models import Face, Photo
-        
         # Get total faces
         total_faces = Face.query.join(Photo).filter(Photo.user_id == user_id).count()
         

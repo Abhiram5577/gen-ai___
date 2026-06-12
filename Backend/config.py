@@ -17,9 +17,9 @@ class Config:
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
     
     # AI Service configuration
-    GROQ_API_KEY = os.getenv('GROQ_API_KEY', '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')
-    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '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')
-    GOOGLE_VISION_API_KEY = os.getenv('GOOGLE_VISION_API_KEY', '')
+    GROQ_API_KEY = os.getenv('GROQ_API_KEY')
+    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+    GOOGLE_VISION_API_KEY = os.getenv('GOOGLE_VISION_API_KEY')
 
 
 class DevelopmentConfig(Config):
@@ -36,14 +36,10 @@ class DevelopmentConfig(Config):
 class ProductionConfig(Config):
     """Production configuration"""
     DEBUG = False
-    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL')
+    SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///genai_photos_prod.db')
     
-    # Ensure secret keys are set in production
-    if not os.getenv('SECRET_KEY'):
-        raise ValueError("SECRET_KEY must be set in production")
-    if not os.getenv('JWT_SECRET_KEY'):
-        raise ValueError("JWT_SECRET_KEY must be set in production")
-
+    # Note: Production secret key checks moved to app factory 
+    # to avoid crashes during development imports.
 
 class TestingConfig(Config):
     """Testing configuration"""

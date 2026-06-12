@@ -25,6 +25,7 @@ class Photo(db.Model):
     ai_description = db.Column(db.Text)  # AI-generated description
     location = db.Column(db.String(200))  # Detected location
     detected_objects = db.Column(db.JSON)  # Objects detected in the photo
+    user_tags = db.Column(db.JSON) # Manually added tags by the user
     
     # Image metadata
     width = db.Column(db.Integer)
@@ -51,7 +52,8 @@ class Photo(db.Model):
             'detected_objects': self.detected_objects,
             'width': self.width,
             'height': self.height,
-            'file_size': self.file_size
+            'file_size': self.file_size,
+            'user_tags': self.user_tags # Include user_tags in the dictionary representation
         }
         
         if include_faces:

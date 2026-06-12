@@ -1,5 +1,6 @@
 import random
 import os
+import json
 from flask import current_app
 
 
@@ -87,7 +88,6 @@ Return ONLY valid JSON, no additional text."""
             )
             
             # Parse AI response
-            import json
             ai_result = json.loads(response.choices[0].message.content)
             
             # Build categorized results
